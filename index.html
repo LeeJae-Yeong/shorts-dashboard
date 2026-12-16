@@ -81,7 +81,7 @@ function tab(k,save){for(const n of TABS){const on=n===k,b=$("tab-"+n);b.setAttr
 for(const n of TABS){$("tab-"+n).onclick=()=>tab(n,true);$("tab-"+n).onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const o=TABS[(TABS.indexOf(n)+(e.key==="ArrowLeft"?TABS.length-1:1))%TABS.length];tab(o,true);$("tab-"+o).focus()}}}
 onhashchange=()=>tab(TABS.find(k=>HASH[k]&&HASH[k]===location.hash)||"yt");onhashchange();
 let HOT=null,OWN=null,TAG="";
-function hot(){const L=HOT?HOT.issues:[];put($("hotat"),HOT?hm(HOT.at)+" 기준 · "+L.length+"개 · 하루 네 번 새로 모아요":"아직 모은 적이 없어요");const n={};L.forEach(i=>i.tags.forEach(t=>n[t]=(n[t]||0)+1));if(TAG&&!n[TAG])TAG="";
+function hot(){const L=HOT?HOT.issues:[];put($("hotat"),HOT?hm(HOT.at)+" 기준 · "+L.length+"개 · 하루 네 번 새로 모아요":NOW?"아직 모은 적이 없어요":"불러오는 중");const n={};L.forEach(i=>i.tags.forEach(t=>n[t]=(n[t]||0)+1));if(TAG&&!n[TAG])TAG="";
 $("chips").replaceChildren(...[["","전체",L.length],...Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([t,c])=>[t,t,c])].map(([k,t,c])=>{const b=el("button","",t+" "+c);b.setAttribute("aria-pressed",k===TAG);b.onclick=()=>{TAG=k;hot();[...$("chips").children].find(x=>x.getAttribute("aria-pressed")==="true").focus()};return b}));
 const open=new Set([...document.querySelectorAll("#hot details[open]")].map(d=>d.dataset.id)),fo=document.activeElement?.id;
 $("hot").replaceChildren(...L.filter(i=>!TAG||i.tags.includes(TAG)).map(i=>{const r=el("li"),b=el("div","hb"),t=el("div","tg"),s=el("div","srcs"),a=el("div","ha");i.tags.forEach(x=>t.append(el("span","st",x)));const h=OWN?.hot[i.id],vid=h?.video==="yes";if(vid)t.append(el("span","st vid","영상 있음: "+h.ep+"편"));else if(h?.st==="ready")t.append(el("span","st ready","대본 있음"));if(i.overlap.length)t.append(el("span","st dup","겹침: "+i.overlap.join(", ")+"편"));b.append(el("h3","",i.title),t,el("p","",i.summary),el("p","note","왜 뜨나: "+i.why),el("p","note","쇼츠 각도: "+i.angle));
@@ -176,15 +176,15 @@ $("log").replaceChildren(...S.log.map(l=>{const i=el("li"),n=(DESKS.find(x=>x[0]
 const A=S.analysis;put($("aat"),A?hm(A.at)+" 기준":"아직 분석한 적이 없어요");$("sum").hidden=$("next").hidden=!A;$("sum").replaceChildren(...(A?A.summary:[]).map(x=>el("li","",x)));$("topics").replaceChildren(...(A?A.topics:[]).map(t=>{const i=el("li");i.append(link(t.url,t.title),el("span","why",t.why));return i}))}
 function load(){const s=document.createElement("script");s.src="status.js?"+Date.now();s.onload=()=>{draw(window.STATUS||EMPTY());s.remove()};s.onerror=()=>{fail(true);s.remove()};document.head.append(s)}
 const DB="https://shorts-dashboard-9981b-default-rtdb.firebaseio.com";
-function live(){const es=new EventSource(DB+"/dashboard/state.json");let dead=0;es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;draw(d?JSON.parse(d):EMPTY())}catch(x){fail(true)}});es.onopen=()=>{if(NOW)fail(false)};
-es.onerror=()=>{fail(true);if(es.readyState===2&&!dead){dead=1;setTimeout(live,10000)}}}
-function liveIg(){const es=new EventSource(DB+"/dashboard/ig.json");es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;igList(d?JSON.parse(d):[])}catch(x){put($("igat"),"목록을 불러오지 못했어요")}});es.onerror=()=>{if($("igt").hidden)put($("igat"),"지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요");if(es.readyState===2)setTimeout(liveIg,10000)}}
-function liveHot(){const es=new EventSource(DB+"/dashboard/trend.json");es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;HOT=d?JSON.parse(d):null;hot()}catch(x){put($("hotat"),"목록을 불러오지 못했어요")}});es.onerror=()=>{if(!HOT)put($("hotat"),"지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요");if(es.readyState===2)setTimeout(liveHot,10000)}}
-function livePost(){const es=new EventSource(DB+"/dashboard/post.json");es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;POST=d?JSON.parse(d):[];ups()}catch(x){put($("upat"),"목록을 불러오지 못했어요")}});es.onerror=()=>{if(!POST)put($("upat"),"지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요");if(es.readyState===2)setTimeout(livePost,10000)}}
+/* 실시간 연결은 탭마다 하나만 쓴다. 크롬은 한 서버에 6개까지만 이어 줘서, 넷씩 쓰면 작업실을 두 탭에 열었을 때 목록이 비었다 */
+const GET={state:d=>draw(d||EMPTY()),ig:d=>igList(d||[]),post:d=>{POST=d||[];ups()},trend:d=>{HOT=d;hot()}},BAD={state:()=>fail(true),ig:()=>put($("igat"),"목록을 불러오지 못했어요"),post:()=>put($("upat"),"목록을 불러오지 못했어요"),trend:()=>put($("hotat"),"목록을 불러오지 못했어요")};
+function live(){const es=new EventSource(DB+"/dashboard.json");let dead=0;const take=(k,d)=>{if(GET[k])try{GET[k](d?JSON.parse(d):null)}catch(x){BAD[k]()}};
+es.addEventListener("put",e=>{const{path,data}=JSON.parse(e.data);if(path==="/")for(const k in GET)take(k,data?.[k]);else take(path.slice(1),data)});es.onopen=()=>{if(NOW)fail(false)};
+es.onerror=()=>{fail(true);const w="지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요";if(!HOT)put($("hotat"),w);if(!POST)put($("upat"),w);if($("igt").hidden)put($("igat"),w);if(es.readyState===2&&!dead){dead=1;setTimeout(live,10000)}}}
 if(!DB)put($("hotat"),"핫이슈는 공개 화면에서만 보여요");
 if(!DB)put($("upat"),"업로드 목록은 공개 화면에서만 보여요");
 if(!DB)put($("igat"),"릴스 목록은 공개 화면에서만 보여요");
-if(DB){live();liveIg();livePost();liveHot();setInterval(()=>NOW&&tick(NOW),20000)}
+if(DB){live();setInterval(()=>NOW&&tick(NOW),20000)}
 else{load();setInterval(load,3000)}
 // ---- 주인 로그인과 버튼. 보여 주고 숨기는 건 편의일 뿐이고, 실제 권한은 DB 규칙이 막는다 ----
 async function owner(){const c=await(await fetch(DB+"/dashboard/web.json")).json();if(!c)return;
