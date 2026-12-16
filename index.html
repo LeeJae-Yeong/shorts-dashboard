@@ -12,7 +12,7 @@ h1,h2,h3,b,th{font-weight:400}h1{font-size:30px;line-height:1.2}h2{font-size:22.
 header{background:var(--deep);border-bottom:var(--px) solid var(--line);padding:18px 0}
 .top{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}.top canvas{width:72px;height:72px;image-rendering:pixelated}.top p{color:var(--sub)}
 .state{margin-left:auto;text-align:right}#now{font-size:22.5px;line-height:1.3}#upd{color:var(--sub)}
-main.wrap{padding-top:30px;padding-bottom:60px}#live,main{display:grid;gap:36px}[hidden]{display:none!important}
+main.wrap{padding-top:30px;padding-bottom:60px}.live,main{display:grid;gap:36px}[hidden]{display:none!important}
 /* 모서리가 한 칸씩 깎인 픽셀 상자 */
 .box{--e:var(--line);background:var(--panel);margin:var(--px);box-shadow:0 calc(var(--px)*-1) 0 var(--e),0 var(--px) 0 var(--e),calc(var(--px)*-1) 0 0 var(--e),var(--px) 0 0 var(--e)}
 .panel{padding:18px 20px}.note{color:var(--sub)}
@@ -46,10 +46,10 @@ button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5
 </style></head><body>
 <div id="err" role="status">연결이 끊겨서 다시 잇는 중이에요. 마지막으로 받은 내용을 보여 주고 있어요.</div>
 <header><div class="wrap top"><canvas id="face" width="18" height="18" aria-hidden="true"></canvas><div><h1>쇼츠 AI 팀 사무실</h1><p>클로드와 뭐든 해보는중</p></div><div class="state"><div id="now" aria-live="polite">불러오는 중</div><div id="upd"></div><button class="lite" id="login" hidden>주인 로그인</button></div></div></header>
-<main class="wrap"><section class="panel box ctl" id="ctl" hidden><div class="head"><div><h2>대본 만들기</h2><p class="note" id="mac"></p></div><button class="go" id="mk">대본 생성</button></div><p class="say" id="say" role="status"></p><div id="drafts"></div></section>
-<div id="live" hidden><section class="goals" id="goals" aria-label="목표"></section>
-<section aria-label="사무실"><div class="stage box" id="scene"></div></section>
-<section><h2>작업판</h2><div class="board" id="board"></div></section>
+<main class="wrap"><div class="live" hidden><section class="goals" id="goals" aria-label="목표"></section>
+<section aria-label="사무실"><div class="stage box" id="scene"></div></section></div>
+<section class="panel box ctl" id="ctl" hidden><div class="head"><div><h2>대본 만들기</h2><p class="note" id="mac"></p></div><button class="go" id="mk">대본 생성</button></div><p class="say" id="say" role="status"></p><div id="drafts"></div></section>
+<div class="live" hidden><section><h2>작업판</h2><div class="board" id="board"></div></section>
 <div class="two"><div class="stack"><section class="panel box"><h2>작업 기록</h2><ul id="log"></ul></section><section class="panel box"><h2>최근 분석</h2><p class="note" id="aat"></p><ul id="sum"></ul><div id="next"><h3>다음 주제 제안</h3><ol id="topics"></ol></div></section></div>
 <section class="panel box"><h2>최근 올린 영상</h2><p class="note" id="vat"></p><table id="vt"><thead><tr><th>편</th><th>제목</th><th class="num">조회수</th></tr></thead><tbody id="vids"></tbody></table></section></div></div></main>
 <script>
@@ -118,7 +118,7 @@ d.append(el("b","",e+"편"),el("span","st "+st,g?(st==="idle"?"차례 기다림"
 for(const c of C){c.h.lastChild.textContent=c.n||"";if(!c.n)c.d.append(el("p","","비어 있어요"))}$("board").replaceChildren(...C.map(c=>c.d));
 if(!still.matches)for(const c of document.querySelectorAll(".card")){const o=old[c.dataset.ep];if(!o)continue;const n=c.getBoundingClientRect(),x=o.left-n.left,y=o.top-n.top;if(Math.abs(x)>4)c.animate([{transform:`translate(${x}px,${y}px)`},{transform:"none"}],{duration:900,easing:"steps(12)"})}}
 
-function draw(S){NOW=S;$("err").style.display="none";$("live").hidden=false;tick(S);const j=JSON.stringify(S);if(j===last)return;last=j;goals(S.goal);board(S);
+function draw(S){NOW=S;$("err").style.display="none";for(const x of document.querySelectorAll(".live"))x.hidden=false;tick(S);const j=JSON.stringify(S);if(j===last)return;last=j;goals(S.goal);board(S);
 const none=!S.videos.length;$("vt").hidden=none;put($("vat"),none?"아직 올린 영상이 없어요":S.views_at?"조회수 기준 "+hm(S.views_at):"");$("vids").replaceChildren(...S.videos.map(v=>{const r=el("tr"),t=el("td");t.append(link(v.url,v.title));r.append(el("td","",v.ep+"편"),t,el("td","num",v.views==null?"아직":v.views.toLocaleString()));return r}));
 $("log").replaceChildren(...S.log.map(l=>{const i=el("li"),n=(DESKS.find(x=>x[0]&&x[0]===l.who)||[0,"대장"])[1];i.append(el("time","",hm(l.at)),el("span","",(/^\d+편 /.test(l.text)?"":n+" ")+l.text+(l.state==="blocked"?" (막힘)":"")));return i}));if(!S.log.length)$("log").append(el("li","note","아직 기록이 없어요"));
 const A=S.analysis;put($("aat"),A?hm(A.at)+" 기준":"아직 분석한 적이 없어요");$("sum").hidden=$("next").hidden=!A;$("sum").replaceChildren(...(A?A.summary:[]).map(x=>el("li","",x)));$("topics").replaceChildren(...(A?A.topics:[]).map(t=>{const i=el("li");i.append(link(t.url,t.title),el("span","why",t.why));return i}))}
