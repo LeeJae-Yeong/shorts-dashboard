@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쇼츠 AI 팀 사무실</title><link rel="icon" href="mascot.png">
+<style>
+:root{--navy:#1c2454;--navy2:#2b3675;--blue:#2f5fe8;--ink:#202234;--sub:#5d627a;--line:#dee2f0;--bg:#f4f5f9;--yel:#ffce00}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{background:var(--navy);color:#fff;padding:20px 0 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 20px;flex-wrap:wrap}
+h1{font-size:26px;line-height:1.2}header p,#upd{color:#c3cae8;font-size:15px}
+#now{font-size:20px;font-weight:700}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:18px}
+.steps li{border-top:8px solid #3a4585;padding-top:7px;font-size:15px;color:#c3cae8;line-height:1.35}
+.steps b{display:block}.steps small{font-size:13px}
+.steps .working{border-color:var(--yel);color:#fff}.steps .done{border-color:#5fd3a3;color:#fff}.steps .blocked{border-color:#ff7a72;color:#fff}
+main.wrap{padding-top:28px;padding-bottom:48px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+/* 건물 */
+.roof{background:#4a527f;color:#fff;border-radius:10px 10px 0 0;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -8px}
+.mail{display:flex;align-items:center;gap:8px;font-size:15px}.mail i{width:30px;height:20px;border:2px solid #c3cae8;border-radius:3px;position:relative;overflow:hidden}
+.mail i::after{content:"";position:absolute;left:4px;top:-9px;width:18px;height:18px;border:2px solid #c3cae8;transform:rotate(45deg)}
+.mail.working i,.mail.working i::after{border-color:var(--yel)}.mail.done i,.mail.done i::after{border-color:#5fd3a3}
+.bld{position:relative;border:8px solid #4a527f;border-top:0;background:#4a527f;display:grid;gap:8px;padding-left:52px}
+.shaft{position:absolute;left:0;top:0;bottom:0;width:44px;background:#343c69}
+.car{position:absolute;left:5px;width:34px;height:40px;border-radius:5px;background:#c9d0ee;transition:top 1s ease-in-out;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--navy)}
+.ground{height:14px;background:#8fbf7a;border-radius:0 0 8px 8px;margin:0 -8px}
+.room{position:relative;height:186px;overflow:hidden;background:#39406b;color:#fff;transition:background .6s,color .6s}
+.room::before{content:"";position:absolute;left:34%;top:0;width:44%;height:7px;border-radius:0 0 6px 6px;background:#59618f;transition:.6s}
+.floor{position:absolute;left:0;right:0;bottom:0;height:30px;background:#2b3157;transition:background .6s}
+.win{position:absolute;left:16px;bottom:62px;width:58px;height:50px;border:4px solid #59618f;background:linear-gradient(90deg,transparent 46%,#59618f 46% 54%,transparent 54%),#232a50;transition:.6s}
+.who{position:absolute;left:92px;bottom:16px;width:104px;filter:brightness(.55);transition:filter .6s}.who img{width:100%;display:block}
+.desk{position:absolute;left:78px;bottom:16px;width:230px;height:22px;background:#6d5237;border-radius:4px 4px 0 0;filter:brightness(.7);transition:filter .6s}
+.prop{position:absolute;left:206px;bottom:38px;width:96px;height:74px;filter:brightness(.6);transition:filter .6s}
+.txt{position:absolute;left:326px;right:16px;top:20px}
+.txt h2{font-size:20px;line-height:1.25}.st{display:inline-block;margin-top:5px;font-size:14px;font-weight:700;padding:2px 11px;border-radius:99px;background:#59618f;color:#fff}
+.task{margin-top:7px;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.since{font-size:13px;margin-top:3px;opacity:.85}
+.working{--on:1}
+.room.working{background:#ffeeb0;color:var(--ink)}.room.working::before{background:#fff;box-shadow:0 0 40px 22px #fffbe6}
+.room.working .floor{background:#d9a55f}.room.working .win{background:linear-gradient(90deg,transparent 46%,#b98b4a 46% 54%,transparent 54%),#bfe3f7;border-color:#b98b4a}
+.room.working :is(.who,.desk,.prop){filter:none}.room.working .st{background:var(--navy)}
+.room.done{background:#4a5c7c}.room.done .st{background:#5fd3a3;color:#0d3a29}.room.done :is(.who,.desk,.prop){filter:brightness(.85)}
+.room.blocked{background:#7c3a41}.room.blocked::before{background:#ff7a72;box-shadow:0 0 30px 10px #b9474a}.room.blocked .st{background:#fff;color:#a32320}.room.blocked :is(.who,.desk,.prop){filter:brightness(.9)}
+.room.working .who{animation:bob .6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
+/* 방마다 다른 소품 */
+.prop i{position:absolute;display:block}
+.p-title i:nth-child(1){inset:0 8px 6px;background:#fff;border:4px solid #8a6a45;border-radius:4px}.p-title i:nth-child(2){left:22px;top:16px;width:50px;height:10px;background:var(--navy)}.p-title i:nth-child(3){left:22px;top:34px;width:38px;height:10px;background:var(--blue)}
+.p-editor i:nth-child(1){inset:0 0 14px;background:#20264b;border:5px solid #11152e;border-radius:6px}.p-editor i:nth-child(2){left:12px;top:12px;width:72px;height:22px;background:#7d9bff}.p-editor i:nth-child(3){left:12px;top:40px;width:72px;height:7px;background:var(--yel);transform-origin:left}.p-editor i:nth-child(4){left:40px;bottom:0;width:16px;height:14px;background:#11152e}
+.p-uploader i:nth-child(1){inset:6px 18px 0;background:#dfe5f7;border-radius:6px}.p-uploader i:nth-child(2){left:42px;top:30px;width:12px;height:32px;background:#e23b3b}.p-uploader i:nth-child(3){left:32px;top:14px;border:16px solid transparent;border-top:0;border-bottom:18px solid #e23b3b}
+.p-analyst i{bottom:0;width:18px;background:var(--blue);transform-origin:bottom}.p-analyst i:nth-child(1){left:6px;height:26px}.p-analyst i:nth-child(2){left:30px;height:44px;background:#5fd3a3}.p-analyst i:nth-child(3){left:54px;height:34px;background:#ff9d5c}.p-analyst i:nth-child(4){left:78px;height:66px}
+.working .p-editor i:nth-child(3){animation:gx 1.6s linear infinite}.working .p-title i:nth-child(n+2){animation:gx 1.2s ease-in-out infinite alternate;transform-origin:left}.working .p-uploader i:nth-child(n+2){animation:bob .5s ease-in-out infinite alternate}.working .p-analyst i{animation:gy .9s ease-in-out infinite alternate}.working .p-analyst i:nth-child(even){animation-delay:-.5s}
+@keyframes gx{from{transform:scaleX(.15)}}@keyframes gy{from{transform:scaleY(.5)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 오른쪽 */
+.side{display:grid;gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}.panel h2{font-size:19px}.panel h3{font-size:17px}.note{font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{font-size:14px;color:var(--sub);text-align:left;font-weight:400}td,th{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}.num{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}td:first-child{white-space:nowrap;font-weight:700}
+a{color:var(--blue)}a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}.addr,.why{display:block;font-size:13px;color:var(--sub)}.addr{word-break:break-all}
+.panel ul,.panel ol{padding-left:20px;margin:8px 0 14px}.panel li{margin-bottom:6px}#topics{margin-bottom:0}
+#log{list-style:none;padding:0!important;margin-bottom:0!important;max-height:230px;overflow:auto}#log li{display:flex;gap:12px;font-size:15px}#log time{color:var(--sub);white-space:nowrap}
+#err{display:none;background:#fde3e1;color:#8c1d1a;padding:10px 24px;text-align:center}
+@media(max-width:1000px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.wrap{padding:0 16px}.steps{gap:5px}.steps li{font-size:13px}.steps small{font-size:12px}.bld{padding-left:34px}.shaft{width:28px}.car{left:2px;width:24px}.room{height:236px}.win{display:none}.who{left:12px;width:84px}.desk{left:6px;width:196px}.prop{left:106px}.txt{left:14px;right:12px;top:14px}.task{-webkit-line-clamp:2}.txt h2,.st{display:inline-block;vertical-align:middle;margin:0 8px 0 0}}
+</style></head><body>
+<div id="err">상태 파일을 읽지 못했어요. 마지막으로 읽은 내용을 보여 주고 있어요.</div>
+<header><div class="wrap"><div class="top"><div><h1>쇼츠 AI 팀 사무실</h1><p>클로드와 뭐든 해보는중</p></div><div><div id="now" aria-live="polite">불러오는 중</div><div id="upd"></div></div></div><ol class="steps" id="steps"></ol></div></header>
+<main class="wrap"><section aria-label="사무실"><div class="roof"><b>대본 접수함</b><span class="mail" id="mail"><i></i><span id="mailt"></span></span></div><div class="bld" id="bld"><div class="shaft" aria-hidden="true"><div class="car" id="car"></div></div></div><div class="ground"></div></section>
+<div class="side"><section class="panel"><h2>작업 기록</h2><ul id="log"></ul></section>
+<section class="panel"><h2>최근 올린 영상</h2><p class="note" id="vat"></p><table><thead><tr><th>편</th><th>제목</th><th class="num">조회수</th></tr></thead><tbody id="vids"></tbody></table></section>
+<section class="panel"><h2>분석 담당의 최근 요약</h2><p class="note" id="aat"></p><ul id="sum"></ul><h3>다음 주제 제안</h3><ol id="topics"></ol></section></div></main>
+<script>
+const ROLES=[["title","제목·썸네일"],["editor","편집"],["uploader","업로드·댓글"],["analyst","분석"]],STAGES=["접수","제목","편집","업로드","댓글","분석"],LABEL={업로드:"업로드·공개"},ROOM={제목:0,편집:1,업로드:2,댓글:2,분석:3},ST={idle:"대기",working:"작업중",done:"완료",blocked:"막힘"},$=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const link=(u,x)=>{const ok=/^https:\/\//.test(u||""),e=el(ok?"a":"span","",x);if(ok){e.href=u;e.target="_blank";e.rel="noopener"}return e};
+const hm=t=>new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}),mins=t=>Math.max(0,Math.floor((Date.now()-new Date(t))/6e4));
+const set=(e,c)=>{if(e.className!==c)e.className=c},R={},B={};let last="";
+for(const g of STAGES){const li=el("li"),s=el("small");li.append(el("b","",LABEL[g]||g),s);$("steps").append(li);B[g]={li,s}}
+for(const[k,n]of ROLES){const r=el("article","room idle"),w=el("div","who"),m=el("img"),p=el("div","prop p-"+k),x=el("div","txt"),s=el("span","st"),t=el("p","task"),c=el("p","since");m.src="mascot.png";m.alt="";w.append(m);p.append(el("i"),el("i"),el("i"));if(k==="editor"||k==="analyst")p.append(el("i"));x.append(el("h2","",n),s,t,c);r.append(el("div","win"),el("div","floor"),w,p,el("div","desk"),x);$("bld").append(r);R[k]={r,s,t,c}}
+function stage(S,g){const a=S.run.eps.map(e=>(S.run.stages||{})[e]?.[g]||"idle"),d=a.filter(x=>x==="done").length,b=a.filter(x=>x==="blocked").length;if(!a.length)return["idle",""];return[a.includes("working")?"working":b?"blocked":d===a.length?"done":d?"working":"idle",b?`${b}편 막힘`:a.length>1?`${d}/${a.length}편`:ST[a[0]]]}
+function tick(S){let act=null;for(const g of STAGES){const[c,t]=stage(S,g);set(B[g].li,c);B[g].s.textContent=t;if(c==="working")act=g;if(g==="접수"){set($("mail"),"mail "+c);$("mailt").textContent=S.run.eps.length?S.run.eps.join(", ")+"편":"비어 있어요"}}
+for(const[k]of ROLES){const r=S.roles[k],v=R[k];set(v.r,"room "+r.state);v.s.textContent=ST[r.state];v.t.textContent=r.task?(r.ep?r.ep+"편: ":"")+r.task:"맡은 일이 없어요";const m=mins(r.since);v.c.textContent=r.state==="idle"?"":r.state==="working"?(m>=30?m+"분째 소식이 없어요. 멈췄을 수 있어요":m<1?"방금 시작":m+"분째"):hm(r.since)}
+const w=ROLES.findIndex(([k])=>S.roles[k].state==="working"),i=w>=0?w:act?ROOM[act]??0:S.run.state==="done"?3:0,o=R[ROLES[i][0]].r;$("car").style.top=o.offsetTop+o.offsetHeight-42+"px";$("car").textContent=S.run.state==="working"?"대본":"";
+const e=S.run.eps.length?S.run.eps.join(", ")+"편 ":"";$("now").textContent=w>=0?e+ROLES[w][1]+" 작업중":S.run.state==="working"?e+"다음 담당 준비중":S.run.state==="blocked"?e+"막힌 일이 있어요":S.run.state==="done"?e+"작업 끝":"지금은 쉬는 중";$("upd").textContent="마지막 기록 "+hm(S.updated)}
+function draw(S){tick(S);const j=JSON.stringify(S);if(j===last)return;last=j;
+$("vat").textContent=S.views_at?"조회수 기준 "+hm(S.views_at):"";$("vids").replaceChildren(...S.videos.map(v=>{const r=el("tr"),t=el("td");t.append(link(v.url,v.title),el("span","addr",v.url.replace("https://","")));r.append(el("td","",v.ep+"편"),t,el("td","num",v.views==null?"아직":v.views.toLocaleString()));return r}));
+$("log").replaceChildren(...S.log.map(l=>{const i=el("li"),n=(ROLES.find(x=>x[0]===l.who)||[0,"대장"])[1];i.append(el("time","",hm(l.at)),el("span","",n+" "+ST[l.state]+": "+l.text));return i}));if(!S.log.length)$("log").append(el("li","","아직 기록이 없어요"));
+const A=S.analysis;$("aat").textContent=A?hm(A.at)+" 기준":"아직 분석한 적이 없어요";$("sum").replaceChildren(...(A?A.summary:[]).map(x=>el("li","",x)));$("topics").replaceChildren(...(A?A.topics:[]).map(t=>{const i=el("li");i.append(link(t.url,t.title),el("span","why",t.why));return i}))}
+function load(){const s=document.createElement("script");s.src="status.js?"+Date.now();s.onload=()=>{$("err").style.display="none";draw(window.STATUS);s.remove()};s.onerror=()=>{$("err").style.display="block";s.remove()};document.head.append(s)}
+const DB="https://shorts-dashboard-9981b-default-rtdb.firebaseio.com";
+if(DB){let S=null;const bad=x=>$("err").style.display=x?"block":"none";$("err").textContent="연결이 끊겨서 다시 잇는 중이에요. 마지막으로 받은 내용을 보여 주고 있어요.";const es=new EventSource(DB+"/dashboard/state.json");es.addEventListener("put",e=>{const d=JSON.parse(e.data).data;bad(false);if(d){S=JSON.parse(d);draw(S)}else $("now").textContent="아직 기록이 없어요"});es.onerror=()=>bad(true);es.onopen=()=>bad(false);setInterval(()=>S&&tick(S),20000)}
+else{load();setInterval(load,3000)}
+</script></body></html>
