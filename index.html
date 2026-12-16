@@ -39,35 +39,53 @@ a{color:#a9c0ff}a:focus-visible,button:focus-visible{outline:3px solid var(--yel
 /* 유튜브 / 인스타 탭 */
 .tabs{display:flex;gap:9px;padding:0 3px;border-bottom:var(--px) solid var(--line)}.tabs button{background:var(--deep);color:var(--sub);border:var(--px) solid var(--line);border-bottom:0;padding:9px 22px;min-height:48px;font-size:22.5px;line-height:1.2}.tabs button[aria-selected=true]{background:var(--yel);color:#12183f;border-color:var(--yel)}
 .pane{display:grid;gap:36px}.pane>*,main>*{min-width:0}.igr .st{margin-left:0}.st.ready{background:#fff;color:#12183f}.badge{background:var(--yel);color:#12183f;padding:6px 12px;margin-top:10px}
+/* 핫이슈 */
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.chips button{background:var(--deep);color:var(--sub);border:var(--px) solid var(--line);padding:3px 12px;min-height:40px}.chips button[aria-pressed=true]{background:var(--yel);color:#12183f;border-color:var(--yel)}
+.panel #hot{list-style:none;padding:0;margin:8px 0 0}.panel #hot>li{border-top:var(--px) solid #2f3b7c;margin:16px 0 0;padding-top:16px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:6px 14px;align-items:start}.rank{font-size:30px;line-height:1.2;color:var(--yel)}.hb{display:grid;gap:6px}.hb h3{font-size:22.5px;line-height:1.3}.tg{display:flex;flex-wrap:wrap;gap:6px}.st.dup{background:#ff5a4f;color:#2b0503}.ha{text-align:right;max-width:170px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px}.vs p{background:var(--deep);padding:8px 12px}.vs b{display:block;color:var(--yel)}.srcs{display:grid;gap:3px}.hb details summary{cursor:pointer;color:var(--sub);min-height:30px}#hotskip{margin-top:18px}
 /* 주인만 보는 버튼 */
 button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
 .go{background:var(--yel);color:#12183f;border:0;padding:9px 18px;min-height:44px;box-shadow:inset 0 -4px 0 #c99700}.go:active:not(:disabled){box-shadow:inset 0 4px 0 #c99700}.lite{background:none;border:0;color:var(--sub);text-decoration:underline;padding:6px 0;min-height:36px}
-.ctl .head{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap}.ctl .say{margin-top:10px}.ctl .say.bad{color:var(--red)}
+.ctl .head{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap}.ctl .say{margin-top:10px}.ctl .say:empty{display:none}.row{display:flex;align-items:center;gap:18px}.ctl .say.bad{color:var(--red)}
 .draft{border-top:var(--px) solid #2f3b7c;margin-top:16px;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:start}.draft h3,.draft p,.draft .src{grid-column:1}.draft .act{grid-column:2;grid-row:1/span 5;text-align:right;max-width:210px}.draft .body{white-space:pre-line}.src a{display:block;word-break:break-all}
 @media(max-width:900px){.two,.goals{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:620px){.wrap{padding:0 14px}.state{margin-left:0;text-align:left;width:100%}.top canvas{width:54px;height:54px}h1{font-size:22.5px}.board{grid-template-columns:minmax(0,1fr);gap:12px}.col{min-height:0}.draft{grid-template-columns:minmax(0,1fr)}.draft .act{grid-column:1;grid-row:auto;text-align:left;max-width:none}#log li{grid-template-columns:1fr}.panel{padding:15px}}
+@media(max-width:620px){.tabs button{padding:9px 12px;flex:1}.panel #hot>li{grid-template-columns:40px minmax(0,1fr)}.ha{grid-column:2;text-align:left;max-width:none}.wrap{padding:0 14px}.state{margin-left:0;text-align:left;width:100%}.top canvas{width:54px;height:54px}h1{font-size:22.5px}.board{grid-template-columns:minmax(0,1fr);gap:12px}.col{min-height:0}.draft{grid-template-columns:minmax(0,1fr)}.draft .act{grid-column:1;grid-row:auto;text-align:left;max-width:none}#log li{grid-template-columns:1fr}.panel{padding:15px}}
 </style></head><body>
 <div id="err" role="status">연결이 끊겨서 다시 잇는 중이에요. 마지막으로 받은 내용을 보여 주고 있어요.</div>
 <header><div class="wrap top"><canvas id="face" width="18" height="18" aria-hidden="true"></canvas><div><h1>쇼츠 AI 팀 사무실</h1><p>클로드와 뭐든 해보는중</p></div><div class="state"><div id="now" aria-live="polite">불러오는 중</div><div id="upd"></div><button class="lite" id="login" hidden>주인 로그인</button></div></div></header>
-<main class="wrap"><div class="tabs" role="tablist" aria-label="올리는 곳"><button role="tab" id="tab-yt" aria-controls="pane-yt" aria-selected="true">유튜브</button><button role="tab" id="tab-ig" aria-controls="pane-ig" aria-selected="false" tabindex="-1">인스타</button></div>
+<main class="wrap"><div class="tabs" role="tablist" aria-label="올리는 곳"><button role="tab" id="tab-yt" aria-controls="pane-yt" aria-selected="true">유튜브</button><button role="tab" id="tab-ig" aria-controls="pane-ig" aria-selected="false" tabindex="-1">인스타</button><button role="tab" id="tab-hot" aria-controls="pane-hot" aria-selected="false" tabindex="-1">핫이슈</button></div>
 <div class="pane" id="pane-yt" role="tabpanel" aria-labelledby="tab-yt"><div class="live" hidden><section class="goals" id="goals" aria-label="목표"></section>
 <section aria-label="사무실"><div class="stage box" id="scene"></div></section></div>
-<section class="panel box ctl" id="ctl" hidden><div class="head"><div><h2>대본 만들기</h2><p class="note" id="mac"></p></div><button class="go" id="mk">대본 생성</button></div><p class="say" id="say" role="status"></p><div id="drafts"></div></section>
+<section class="panel box ctl" id="ctl" hidden><div class="head"><div><h2>대본 만들기</h2><p class="note" id="mac"></p><p class="note" id="dn"></p></div><div class="row"><button class="lite" id="fold" aria-expanded="false" aria-controls="drafts">대본 펴기</button><button class="go" id="mk">대본 생성</button></div></div><p class="say" id="say" role="status"></p><div id="drafts" hidden></div></section>
 <div class="live" hidden><section><h2>작업판</h2><div class="board" id="board"></div></section>
 <div class="two"><div class="stack"><section class="panel box"><h2>작업 기록</h2><ul id="log"></ul></section><section class="panel box"><h2>최근 분석</h2><p class="note" id="aat"></p><ul id="sum"></ul><div id="next"><h3>다음 주제 제안</h3><ol id="topics"></ol></div></section></div>
 <section class="panel box"><h2>최근 올린 영상</h2><p class="note" id="vat"></p><table id="vt"><thead><tr><th>편</th><th>제목</th><th class="num">조회수</th></tr></thead><tbody id="vids"></tbody></table></section></div></div></div>
 <div class="pane" id="pane-ig" role="tabpanel" aria-labelledby="tab-ig" hidden><section class="panel box ctl"><div class="head"><div><h2>인스타에 올리기</h2><p class="note" id="igmac">버튼은 주인이 로그인하면 나와요.</p></div></div><p class="badge" id="igtest" hidden>시험 모드: 눌러도 공유 바로 앞에서 멈추고, 아무것도 공개되지 않아요.</p><p class="say" id="igsay" role="status"></p><div id="igready"></div></section>
-<section class="panel box"><h2>릴스 목록</h2><p class="note" id="igat">불러오는 중</p><table id="igt" hidden><thead><tr><th>편</th><th>제목</th><th>상태</th><th class="num">릴스</th></tr></thead><tbody id="igl"></tbody></table></section></div></main>
+<section class="panel box"><h2>릴스 목록</h2><p class="note" id="igat">불러오는 중</p><table id="igt" hidden><thead><tr><th>편</th><th>제목</th><th>상태</th><th class="num">릴스</th></tr></thead><tbody id="igl"></tbody></table></section></div>
+<div class="pane" id="pane-hot" role="tabpanel" aria-labelledby="tab-hot" hidden><section class="panel box ctl"><div class="head"><div><h2>지금 뜨는 핫이슈</h2><p class="note" id="hotat">불러오는 중</p></div><p class="note" id="hotmac">"이걸로 대본" 버튼은 주인이 로그인하면 나와요.</p></div><p class="say" id="hotsay" role="status"></p><div class="chips" id="chips" role="group" aria-label="분류로 골라 보기"></div><ol id="hot"></ol><p class="note" id="hotskip"></p></section></div></main>
 <script>
-const STAGES=["접수","제목","편집","업로드","댓글","분석"],DESKS=[["","접수"],["title","제목"],["editor","편집"],["uploader","업로드"],["analyst","분석"]],ST={idle:"쉬는 중",working:"작업중",done:"완료",blocked:"막힘"},$=i=>document.getElementById(i);
+const STAGES=["접수","제목","편집","업로드","댓글","분석"],DESKS=[["trend","트렌드"],["","접수"],["title","제목"],["editor","편집"],["uploader","업로드"],["analyst","분석"]],ST={idle:"쉬는 중",working:"작업중",done:"완료",blocked:"막힘"},$=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},set=(e,c)=>{if(e.className!==c)e.className=c},put=(e,x)=>{if(e.textContent!==x)e.textContent=x};
 const link=(u,x)=>{const ok=/^https:\/\//.test(u||""),e=el(ok?"a":"span","",x);if(ok){e.href=u;e.target="_blank";e.rel="noopener"}return e};
 const hm=t=>new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}),day=t=>new Date(t).toLocaleDateString("ko-KR",{month:"long",day:"numeric"}),mins=t=>Math.max(0,Math.floor((Date.now()-new Date(t))/6e4));
 const ago=r=>{const m=mins(r.since);return r.state!=="working"?hm(r.since):m>=30?m+"분째 소식이 없어요":m<1?"방금 시작":m+"분째"};
+/* ---- 대본 접기: 처음에는 늘 접혀 있다 ---- */
+$("fold").onclick=()=>{const o=$("drafts").hidden;$("drafts").hidden=!o;$("fold").setAttribute("aria-expanded",o);$("fold").textContent=o?"대본 접기":"대본 펴기"};
 /* ---- 탭 ---- */
-function tab(k,save){for(const n of["yt","ig"]){const on=n===k,b=$("tab-"+n);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("pane-"+n).hidden=!on}if(save)history.replaceState(null,"",k==="ig"?"#insta":location.pathname+location.search)}
-for(const n of["yt","ig"]){$("tab-"+n).onclick=()=>tab(n,true);$("tab-"+n).onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const o=n==="yt"?"ig":"yt";tab(o,true);$("tab-"+o).focus()}}}
-onhashchange=()=>tab(location.hash==="#insta"?"ig":"yt");onhashchange();
+const TABS=["yt","ig","hot"],HASH={yt:"",ig:"#insta",hot:"#hot"};
+function tab(k,save){for(const n of TABS){const on=n===k,b=$("tab-"+n);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("pane-"+n).hidden=!on}if(save)history.replaceState(null,"",HASH[k]||location.pathname+location.search)}
+for(const n of TABS){$("tab-"+n).onclick=()=>tab(n,true);$("tab-"+n).onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const o=TABS[(TABS.indexOf(n)+(e.key==="ArrowLeft"?2:1))%3];tab(o,true);$("tab-"+o).focus()}}}
+onhashchange=()=>tab(TABS.find(k=>HASH[k]&&HASH[k]===location.hash)||"yt");onhashchange();
+let HOT=null,OWN=null,TAG="";
+function hot(){const L=HOT?HOT.issues:[];put($("hotat"),HOT?hm(HOT.at)+" 기준 · "+L.length+"개 · 하루 네 번 새로 모아요":"아직 모은 적이 없어요");const n={};L.forEach(i=>i.tags.forEach(t=>n[t]=(n[t]||0)+1));if(TAG&&!n[TAG])TAG="";
+$("chips").replaceChildren(...[["","전체",L.length],...Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([t,c])=>[t,t,c])].map(([k,t,c])=>{const b=el("button","",t+" "+c);b.setAttribute("aria-pressed",k===TAG);b.onclick=()=>{TAG=k;hot();[...$("chips").children].find(x=>x.getAttribute("aria-pressed")==="true").focus()};return b}));
+const open=new Set([...document.querySelectorAll("#hot details[open]")].map(d=>d.dataset.id));
+$("hot").replaceChildren(...L.filter(i=>!TAG||i.tags.includes(TAG)).map(i=>{const r=el("li"),b=el("div","hb"),t=el("div","tg"),s=el("div","srcs"),a=el("div","ha");i.tags.forEach(x=>t.append(el("span","st",x)));if(i.overlap.length)t.append(el("span","st dup","겹침: "+i.overlap.join(", ")+"편"));b.append(el("h3","",i.title),t,el("p","",i.summary),el("p","note","왜 뜨나: "+i.why),el("p","note","쇼츠 각도: "+i.angle));
+if(i.stances.length){const v=el("div","vs");i.stances.forEach(x=>{const p=el("p");p.append(el("b","",x.who),x.says);v.append(p)});b.append(v)}
+const d=el("details");d.dataset.id=i.id;d.open=open.has(i.id);i.sources.forEach(x=>s.append(link(x.url,x.name+": "+x.title)));d.append(el("summary","","출처 "+i.sources.length+"개"),s);b.append(d);
+if(OWN){const u=OWN.used.includes(i.id),m=OWN.job?.issue===i.id,g=el("button","go",m?"대본 쓰는 중":u?"대본 만듦":"이걸로 대본");g.disabled=u||OWN.busy;g.setAttribute("aria-label",i.title+": "+g.textContent);g.onclick=()=>OWN.send("tr_"+i.id,{type:"trend",issue:i.id});a.append(g)}
+r.append(el("span","rank",i.rank),b,a);return r}));
+put($("hotskip"),HOT?"읽은 곳: "+HOT.used.map(x=>x.name).join(", ")+(HOT.skipped.length?" / 건너뛴 곳: "+HOT.skipped.map(x=>x.name).join(", "):"")+". 기사 제목과 요약을 보고 AI가 정리한 목록이라 틀릴 수 있어요. 출처를 확인해 주세요.":"")}
 const IGS={shared:["done","공유됨"],working:["working","공유하는 중"],check:["blocked","확인 필요"],ready:["ready","아직 안 올림"],wait:["idle","영상 준비 전"]};
 function igList(L){put($("igat"),L.length?"try.anything.ai · 공유된 릴스 "+L.filter(x=>x.status==="shared").length+"개":"아직 기록이 없어요");$("igt").hidden=!L.length;$("igl").replaceChildren(...L.map(x=>{const r=el("tr","igr"),s=el("td"),[c,n]=IGS[x.status]||["idle",x.status],t=el("td","",x.title),u=el("td","num");s.append(el("span","st "+c,n));if(x.note)t.append(el("span","why",x.note));if(x.url){const a=link(x.url,"릴스 보기");a.setAttribute("aria-label",x.ep+"편 릴스 보기");u.append(a)}else u.textContent="-";r.append(el("td","",x.ep+"편"),t,s,u);return r}))}
 const still=matchMedia("(prefers-reduced-motion:reduce)");
@@ -75,7 +93,7 @@ const still=matchMedia("(prefers-reduced-motion:reduce)");
 /* ---- 화면 상태: 불러오는 중 / 못 불러옴 / 기록 없음 / 보여 주는 중. 한 번에 하나만 나온다 ---- */
 let NOW=null,last="",JOB=null;
 function fail(x){if(NOW){$("err").style.display=x?"block":"none";return}$("err").style.display="none";if(x){put($("now"),"지금은 불러오지 못했어요");put($("upd"),"알아서 다시 시도하고 있어요")}else{put($("now"),"불러오는 중");put($("upd"),"")}}
-const EMPTY=()=>{const r={state:"idle",task:"",ep:"",since:0};return{run:{eps:[],state:"idle",stages:{}},roles:{title:r,editor:r,uploader:r,analyst:r},videos:[],log:[],analysis:null}};
+const EMPTY=()=>{const r={state:"idle",task:"",ep:"",since:0};return{run:{eps:[],state:"idle",stages:{}},roles:{trend:r,title:r,editor:r,uploader:r,analyst:r},videos:[],log:[],analysis:null}};
 function setJob(j){JOB=j;if(NOW)tick(NOW)}
 
 /* ---- 픽셀 캐릭터 (노란 얼굴, 흰 안전모) ---- */
@@ -87,18 +105,19 @@ else if(m==="done"){q(4,10,1,1,K);q(5,9,2,1,K);q(7,10,1,1,K);q(10,10,1,1,K);q(11
 else{q(5,8,2,3,K);q(11,8,2,3,K);q(5,8,1,1,W);q(11,8,1,1,W);if(m==="blocked"){q(7,13,1,1,K);q(8,12,2,1,K);q(10,13,1,1,K);q(16,8,2,3,"#7cc8ff")}else{q(7,12,4,1,K);q(8,13,2,1,K)}}}
 head(pen($("face").getContext("2d")),0,1,"");{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage($("face"),0,0,64,64);$("ico").href=c.toDataURL()}
 
-/* ---- 픽셀 사무실: 책상 다섯 개 ---- */
-const scene=(()=>{const box=$("scene"),cv=el("canvas"),c=cv.getContext("2d"),r=pen(c),A=DESKS.map(()=>"idle"),COL=["#e8674f","#5b7cf5","#ff5aa5","#3fb685","#9a6bff"];cv.setAttribute("role","img");cv.setAttribute("aria-label","책상 다섯 개가 있는 픽셀 사무실. 일하는 담당은 움직이고 쉬는 담당은 졸아요");box.append(cv);
+/* ---- 픽셀 사무실: 책상 여섯 개 ---- */
+const scene=(()=>{const box=$("scene"),cv=el("canvas"),c=cv.getContext("2d"),r=pen(c),A=DESKS.map(()=>"idle"),COL=["#ff9f43","#e8674f","#5b7cf5","#ff5aa5","#3fb685","#9a6bff"];cv.setAttribute("role","img");cv.setAttribute("aria-label","책상 여섯 개가 있는 픽셀 사무실. 일하는 담당은 움직이고 쉬는 담당은 졸아요");box.append(cv);
 const cells=DESKS.map(([,n])=>{const d=el("div","cell"),g=el("div","sign"),s=el("span","st"),b=el("div","bub"),t=el("span"),w=el("small");g.append(el("span","",n),s);b.append(t,w);d.append(g,b);box.append(d);return{d,s,b,t,w}});
-let s=3,cols=5,cw=79,wl=50,rows=1,W=0,H=0;
-function size(){const w=box.clientWidth;if(!w)return;cols=w>=1000?5:w>=640?3:2;s=w>=640?3:2;W=Math.ceil(w/s);cw=W/cols;wl=Math.ceil(150/s);rows=Math.ceil(DESKS.length/cols);H=rows*(wl+46);cv.width=W;cv.height=H;cv.style.width=W*s+"px";cv.style.height=H*s+"px";
+let s=3,cols=6,cw=79,wl=50,rows=1,W=0,H=0;
+function size(){const w=box.clientWidth;if(!w)return;cols=w>=1120?6:w>=640?3:2;s=w>=640?3:2;W=Math.ceil(w/s);cw=W/cols;wl=Math.ceil(150/s);rows=Math.ceil(DESKS.length/cols);H=rows*(wl+46);cv.width=W;cv.height=H;cv.style.width=W*s+"px";cv.style.height=H*s+"px";
 cells.forEach(({d},i)=>{d.style.left=Math.round(i%cols*cw)*s+"px";d.style.top=(i/cols|0)*(wl+46)*s+"px";d.style.width=Math.floor(cw)*s+"px";d.style.height=wl*s+"px"});paint(performance.now()/1e3)}
-const prop=[(x,y,t,on)=>{for(let i=0;i<4;i++)r(x+(i%2),y-3-i*3,13,2,i%2?"#cdd5ee":"#fff");if(on){const k=Math.floor(t*6)%8;r(x+1,y-24+k,12,2,"#ffce00")}},
+const prop=[(x,y,t,on)=>{r(x+6,y-9,2,9,"#cdd5ee");r(x+2,y-1,10,1,"#4a59a8");r(x+2,y-15,3,3,"#fff");r(x+4,y-13,6,6,"#fff");r(x+9,y-17,2,6,"#fff");r(x+11,y-18,2,4,"#ffce00");if(on){const k=Math.floor(t*4)%3;for(let i=0;i<=k;i++)r(x+14+i*2,y-21-i,1,5+i*2,"#8ff0ff")}},
+(x,y,t,on)=>{for(let i=0;i<4;i++)r(x+(i%2),y-3-i*3,13,2,i%2?"#cdd5ee":"#fff");if(on){const k=Math.floor(t*6)%8;r(x+1,y-24+k,12,2,"#ffce00")}},
 (x,y,t,on)=>{r(x,y-15,15,15,"#a9713b");r(x+2,y-13,11,11,"#fff");r(x+4,y-11,on?3+Math.floor(t*4)%5:7,3,"#1c2454");r(x+4,y-6,5,2,"#ffce00")},
 (x,y,t,on)=>{r(x-1,y-16,18,13,"#0c102c");r(x+1,y-14,14,6,"#7d9bff");r(x+6,y-13,4,4,"#ffc928");r(x+1,y-6,14,2,"#4a59a8");r(x+1+(on?Math.floor(t*8)%13:5),y-7,1,4,"#ffce00");r(x+6,y-3,4,3,"#0c102c")},
 (x,y,t,on)=>{const j=on?Math.floor(t*5)%5:0;r(x+4,y-18-j,6,2,"#ff5a4f");r(x+3,y-16-j,8,11,"#fff");r(x+5,y-13-j,4,3,"#5b7cf5");r(x+1,y-9-j,2,5,"#ff5a4f");r(x+11,y-9-j,2,5,"#ff5a4f");r(x+2,y-1,10,1,"#4a59a8");if(on)r(x+5,y-5-j,4,2+j,"#ffce00")},
 (x,y,t,on)=>[6,11,8,15].forEach((h,i)=>{const g=on?Math.round(Math.sin(t*5+i*1.7)*2):0;r(x+i*4,y-h-g,3,h+g,["#5b7cf5","#ff5a4f","#ffce00","#5fd3a3"][i])})];
-function paint(t){if(!W)return;r(0,0,W,H,"#0c102c");for(let n=0;n<cols*rows;n++){const x=Math.round(n%cols*cw),w=Math.round((n%cols+1)*cw)-x,y=(n/cols|0)*(wl+46),i=n<5?n:-1,m=A[i]||"idle",on=m==="working",f=on?["#ffe08a","#f5cd62"]:m==="blocked"?["#8a3346","#7c2c3e"]:["#3a4688","#33407d"],fy=y+wl+18;
+function paint(t){if(!W)return;r(0,0,W,H,"#0c102c");for(let n=0;n<cols*rows;n++){const x=Math.round(n%cols*cw),w=Math.round((n%cols+1)*cw)-x,y=(n/cols|0)*(wl+46),i=n<DESKS.length?n:-1,m=A[i]||"idle",on=m==="working",f=on?["#ffe08a","#f5cd62"]:m==="blocked"?["#8a3346","#7c2c3e"]:["#3a4688","#33407d"],fy=y+wl+18;
 r(x,y,w,wl+18,on?"#33418c":"#222c66");r(x,fy-2,w,2,COL[i]||"#4a59a8");r(x,fy,w,28,f[0]);for(let a=0;a<w;a+=7)for(let b=0;b<28;b+=7)if((a+b)/7%2)r(x+a,fy+b,Math.min(7,w-a),7,f[1]);
 const X=x+(w>>1)-9,Y=y+wl+3;
 if(i<0){r(X-16,Y+8,50,14,"#5b7cf5");r(X-20,Y+14,56,12,"#4a6cf0");r(X-20,Y+26,4,3,"#0c102c");r(X+32,Y+26,4,3,"#0c102c");r(X+6,Y-18,12,9,"#0c102c");r(X+7,Y-17,10,7,"#ffce00")}else{
@@ -114,7 +133,7 @@ let prev=0;const loop=n=>{if(!document.hidden&&n-prev>90){prev=n;paint(n/1e3)}re
 return{up(R){R.forEach((x,i)=>{const{s,b,t,w}=cells[i];A[i]=x.state;set(s,"st "+x.state);put(s,ST[x.state]);b.hidden=x.state==="idle"||!x.task;set(b,"bub"+(x.state==="working"&&mins(x.since)>=30?" late":""));put(t,(x.ep?x.ep+"편: ":"")+x.task);put(w,x.since?ago(x):"")});paint(performance.now()/1e3)}}})();
 
 function reception(S){if(JOB&&JOB.type==="draft")return{state:"working",task:"대본 쓰는 중",ep:"",since:JOB.since};const a=S.run.eps.map(e=>(S.run.stages||{})[e]?.["접수"]||"idle"),st=["working","blocked"].find(x=>a.includes(x))||(a.length&&a.every(x=>x==="done")?"done":"idle"),l=S.log.find(l=>/^\d+편 접수:/.test(l.text));return{state:st,task:st==="done"?S.run.eps.join(", ")+"편 대본 접수":l?l.text.replace(/^\d+편 접수: ?/,""):"대본 접수",ep:st==="done"?"":l?parseInt(l.text):"",since:l?l.at:S.run.since}}
-function tick(S){NOW=S;const R=DESKS.map(([k])=>k?S.roles[k]:reception(S)),w=R.findIndex(x=>x.state==="working"),e=S.run.eps.length?S.run.eps.join(", ")+"편 ":"";scene.up(R);
+function tick(S){NOW=S;const R=DESKS.map(([k])=>k?S.roles[k]||{state:"idle",task:"",ep:"",since:0}:reception(S)),w=R.findIndex(x=>x.state==="working"),e=S.run.eps.length?S.run.eps.join(", ")+"편 ":"";scene.up(R);
 put($("now"),!S.updated?"아직 기록이 없어요":w>=0?(R[w].ep?R[w].ep+"편 ":"")+DESKS[w][1]+" 작업중":S.run.state==="working"?e+"다음 담당 준비중":S.run.state==="blocked"?e+"막힌 일이 있어요":S.run.state==="done"?e+"작업 끝":"지금은 쉬는 중");put($("upd"),S.updated?"마지막 기록 "+hm(S.updated):"")}
 
 /* ---- 목표 게이지 ---- */
@@ -139,20 +158,24 @@ const DB="https://shorts-dashboard-9981b-default-rtdb.firebaseio.com";
 function live(){const es=new EventSource(DB+"/dashboard/state.json");let dead=0;es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;draw(d?JSON.parse(d):EMPTY())}catch(x){fail(true)}});es.onopen=()=>{if(NOW)fail(false)};
 es.onerror=()=>{fail(true);if(es.readyState===2&&!dead){dead=1;setTimeout(live,10000)}}}
 function liveIg(){const es=new EventSource(DB+"/dashboard/ig.json");es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;igList(d?JSON.parse(d):[])}catch(x){put($("igat"),"목록을 불러오지 못했어요")}});es.onerror=()=>{if($("igt").hidden)put($("igat"),"지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요");if(es.readyState===2)setTimeout(liveIg,10000)}}
+function liveHot(){const es=new EventSource(DB+"/dashboard/trend.json");es.addEventListener("put",e=>{try{const d=JSON.parse(e.data).data;HOT=d?JSON.parse(d):null;hot()}catch(x){put($("hotat"),"목록을 불러오지 못했어요")}});es.onerror=()=>{if(!HOT)put($("hotat"),"지금은 불러오지 못했어요. 알아서 다시 시도하고 있어요");if(es.readyState===2)setTimeout(liveHot,10000)}}
+if(!DB)put($("hotat"),"핫이슈는 공개 화면에서만 보여요");
 if(!DB)put($("igat"),"릴스 목록은 공개 화면에서만 보여요");
-if(DB){live();liveIg();setInterval(()=>NOW&&tick(NOW),20000)}
+if(DB){live();liveIg();liveHot();setInterval(()=>NOW&&tick(NOW),20000)}
 else{load();setInterval(load,3000)}
 // ---- 주인 로그인과 버튼. 보여 주고 숨기는 건 편의일 뿐이고, 실제 권한은 DB 규칙이 막는다 ----
 async function owner(){const c=await(await fetch(DB+"/dashboard/web.json")).json();if(!c)return;
 const V="https://www.gstatic.com/firebasejs/12.12.0/firebase-",[A,U,D]=await Promise.all(["app","auth","database"].map(n=>import(V+n+".js")));
-const app=A.initializeApp(c),au=U.getAuth(app),db=D.getDatabase(app),lg=$("login"),ctl=$("ctl");let C=null,beat=0,skew=0,sent=0,off=[];
-const on=()=>Date.now()+skew-beat<7e4,tell=(t,b)=>{for(const i of["say","igsay"]){$(i).textContent=t||"";set($(i),"say"+(b?" bad":""))}};
-const hide=()=>{off.forEach(f=>f());off=[];C=null;setJob(null);beat=0;sent=0;ctl.hidden=true;$("drafts").replaceChildren();$("igready").replaceChildren();$("igtest").hidden=true;put($("igmac"),"버튼은 주인이 로그인하면 나와요.");tell("")};
+const app=A.initializeApp(c),au=U.getAuth(app),db=D.getDatabase(app),lg=$("login"),ctl=$("ctl");let hotKey="",C=null,beat=0,skew=0,sent=0,off=[];
+const on=()=>Date.now()+skew-beat<7e4,tell=(t,b)=>{for(const i of["say","igsay","hotsay"]){$(i).textContent=t||"";set($(i),"say"+(b?" bad":""))}};
+const hide=()=>{off.forEach(f=>f());off=[];C=null;setJob(null);beat=0;sent=0;ctl.hidden=true;$("drafts").replaceChildren();$("igready").replaceChildren();$("igtest").hidden=true;put($("igmac"),"버튼은 주인이 로그인하면 나와요.");OWN=null;put($("hotmac"),"\"이걸로 대본\" 버튼은 주인이 로그인하면 나와요.");hot();tell("")};
 const send=async(id,v)=>{if(!C||sent)return;sent=Date.now();paint();tell("맥에 보냈어요. 잠시만 기다려 주세요.");try{await D.set(D.ref(db,"control/requests/"+id),{...v,at:D.serverTimestamp()})}catch(e){sent=0;paint();tell("요청이 거절됐어요. 이미 누른 편이거나 로그인이 풀렸어요.",true)}};
 const DS={ready:"승인 대기",working:"만들고 올리는 중",uploaded:"공개됨",blocked:"막힘"};
 function paint(){if(!C)return;setJob(C.job);ctl.hidden=false;if(sent&&Date.now()-sent>45e3){sent=0;tell("맥이 아직 답이 없어요. 맥과 리스너가 켜져 있는지 확인해 주세요.",true)}
 const live=on(),busy=!!C.job||!!sent;$("mac").textContent=(live?"맥 연결됨":"맥이 꺼져 있거나 리스너가 멈췄어요")+(C.uploads!=null?` · 24시간 업로드 ${C.uploads}/${C.max}편`:` · 하루 업로드 한도 ${C.max}편`);
 put($("igmac"),live?"맥 연결됨":"맥이 꺼져 있거나 리스너가 멈췄어요");$("igtest").hidden=!C.ig_test;
+put($("hotmac"),live?"맥 연결됨 · 누르면 대본만 써요":"맥이 꺼져 있거나 리스너가 멈췄어요");{const o={used:C.trend_used||[],job:C.job,busy:busy||!live,send},k=JSON.stringify([o.used,o.job,o.busy]);if(k!==hotKey||!OWN){hotKey=k;OWN=o;hot()}}
+put($("dn"),C.drafts.length?"대본 "+C.drafts.length+"개 · 승인 대기 "+C.drafts.filter(d=>d.status==="ready").length+"개":"대본 없음");
 const G=(C.ig||[]).filter(d=>d.status==="ready"||d.status==="wait");$("igready").replaceChildren(...G.map(d=>{const r=el("article","draft"),a=el("div","act"),b=el("button","go","인스타 업로드"),ok=d.status==="ready";b.disabled=!ok||busy||!live;b.setAttribute("aria-label",d.ep+"편 인스타 업로드. "+(C.ig_test?"시험이라 공개되지 않아요":"누르면 바로 공개돼요"));b.onclick=()=>send("ig_"+d.ep+"_"+d.cap,{type:"ig",ep:String(d.ep),cap:d.cap});a.append(b,el("p","note",!ok?d.note:C.ig_test?"시험이라 공개되지 않아요":"누르면 바로 공개돼요"));r.append(el("h3","",d.ep+"편 "+d.title),el("p","note","설명란 글"),el("p","body",d.caption||"아직 없어요"),a);return r}));
 if(!G.length)$("igready").append(el("p","note","올릴 편이 없어요. 새 영상이 만들어지면 여기에 버튼이 나와요."));
 $("mk").disabled=busy||!live;$("mk").textContent=C.job?.type==="draft"?"대본 쓰는 중":"대본 생성";
