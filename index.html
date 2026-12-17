@@ -29,6 +29,9 @@ main.wrap{padding-top:30px;padding-bottom:60px}.live,main{display:grid;gap:36px}
 .bub:after{content:"";position:absolute;left:calc(50% - 6px);bottom:-6px;width:9px;height:3px;background:#fff;box-shadow:0 3px 0 #fff,3px 3px 0 -0px transparent}
 .bub.late small{color:#a3160d}
 .chat{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#12183f;padding:0 6px;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:0 -2px 0 #fff,0 2px 0 #fff,-2px 0 0 #fff,2px 0 0 #fff}
+.views{margin:0 3px 15px}.alt #jobs{display:grid}.alt #jobs:empty{display:none}#scene3 canvas{margin:0 auto;touch-action:pan-y}#scene3.drag canvas{cursor:grab}
+.tag{position:absolute;transform:translate(-50%,-100%);display:flex;gap:4px;align-items:center;background:#0c102ce0;padding:0 4px;white-space:nowrap;pointer-events:none}.zoom{position:absolute;right:9px;bottom:9px;display:flex;gap:9px}.zoom button{min-width:48px}
+#scene3.mini .tag{background:none;padding:0}#scene3.mini .tag span:first-child{display:none}#scene3.mini .tag .st{padding:0 3px;line-height:1.35}
 /* 작업판 */
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:12px}.col{background:var(--deep);padding:12px;min-height:120px;max-height:300px;overflow-y:auto;overscroll-behavior:contain}.col>h3{display:flex;justify-content:space-between}.col>p{color:var(--sub);margin-top:9px}
 .card{padding:9px 12px;margin-top:15px}.card b{font-size:22.5px;line-height:1.3;margin-right:8px}.card.working{--e:var(--yel)}.card.blocked{--e:#ff5a4f}.card.done{--e:var(--green)}.card p{margin-top:3px}
@@ -64,7 +67,7 @@ button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5
 </style></head><body>
 <div id="err" role="status">연결이 끊겨서 다시 잇는 중이에요. 마지막으로 받은 내용을 보여 주고 있어요.</div>
 <header><div class="wrap top"><canvas id="face" width="18" height="18" aria-hidden="true"></canvas><div><h1>쇼츠 AI 팀 사무실</h1><p>클로드와 뭐든 해보는중</p></div><div class="state"><div id="now" aria-live="polite">불러오는 중</div><div id="upd"></div><button class="lite" id="login" hidden>주인 로그인</button></div></div><ul class="wrap bar3" aria-label="지금 상태"><li><span>맥</span><b class="st" id="b-mac">확인 중</b></li><li><span>유튜브 업로드</span><b class="st" id="b-up">확인 중</b><small id="b-upn"></small></li><li><span>자동 핫이슈 수집</span><b class="st" id="b-hot"></b><small id="b-hotn"></small></li></ul></header>
-<main class="wrap"><div class="live" hidden><section aria-label="사무실"><div class="stage box" id="scene"></div><ul id="jobs" aria-label="지금 하는 일"></ul></section></div>
+<main class="wrap"><div class="live" hidden><section aria-label="사무실"><div class="chips views" id="views" role="group" aria-label="사무실 보기 방식"></div><div class="stage box" id="scene"></div><div class="stage box" id="scene3" hidden></div><ul id="jobs" aria-label="지금 하는 일"></ul></section></div>
 <div class="tabs" role="tablist" aria-label="작업실 화면"><button role="tab" id="tab-yt" aria-controls="pane-yt" aria-selected="true">유튜브</button><button role="tab" id="tab-ig" aria-controls="pane-ig" aria-selected="false" tabindex="-1">인스타</button><button role="tab" id="tab-up" aria-controls="pane-up" aria-selected="false" tabindex="-1">영상 업로드</button><button role="tab" id="tab-hot" aria-controls="pane-hot" aria-selected="false" tabindex="-1">핫이슈</button><button role="tab" id="tab-db" aria-controls="pane-db" aria-selected="false" tabindex="-1">대시보드</button><button role="tab" id="tab-use" aria-controls="pane-use" aria-selected="false" tabindex="-1" hidden>토큰</button></div>
 <div class="pane" id="pane-yt" role="tabpanel" aria-labelledby="tab-yt"><div class="live" hidden><section class="goals" id="goals" aria-label="목표"></section></div>
 <section class="panel box"><h2>영상 목록</h2><p class="note" id="ytat">불러오는 중</p><table id="ytt" hidden><thead><tr><th>편</th><th>제목</th><th>상태</th><th class="num">조회수</th><th class="num">영상</th></tr></thead><tbody id="ytl"></tbody></table></section></div>
@@ -224,7 +227,94 @@ walker(x,y,col,help?"blocked":"done",still.matches?{...p,walk:false}:p,t,!help&&
 if(u>=.4&&u<.6)say(x,y-31,help?"무슨 일이에요?":busy.length?"자료 왔어요!":A[goal]==="blocked"?"어디가 막혔지?":"들렀어요~")});
 for(let i=nt;i<talk.length;i++)talk[i].hidden=true}
 let prev=0;const loop=n=>{if(!document.hidden&&n-prev>90){prev=n;paint(n/1e3)}requestAnimationFrame(loop)};new ResizeObserver(size).observe(box);if(!still.matches)requestAnimationFrame(loop);
-return{up(R){R.forEach((x,i)=>{const{s,b,t,w}=cells[i];A[i]=x.state;set(s,"st "+x.state);put(s,ST[x.state]);b.hidden=x.state==="idle"||!x.task;set(b,"bub"+(x.state==="working"&&mins(x.since)>=30?" late":""));put(t,(x.ep?x.ep+"편: ":"")+x.task);put(w,x.since?ago(x):"")});$("jobs").replaceChildren(...R.map((x,i)=>x.state==="idle"||!x.task?null:(()=>{const l=el("li");l.append(el("span","st "+x.state,DESKS[i][1])," "+(x.ep?x.ep+"편: ":"")+x.task+" ",el("span","note",x.since?ago(x):""));return l})()).filter(Boolean));paint(performance.now()/1e3)}}})();
+return{up(R){R.forEach((x,i)=>{const{s,b,t,w}=cells[i];A[i]=x.state;set(s,"st "+x.state);put(s,ST[x.state]);b.hidden=x.state==="idle"||!x.task;set(b,"bub"+(x.state==="working"&&mins(x.since)>=30?" late":""));put(t,(x.ep?x.ep+"편: ":"")+x.task);put(w,x.since?ago(x):"")});$("jobs").replaceChildren(...R.map((x,i)=>x.state==="idle"||!x.task?null:(()=>{const l=el("li");l.append(el("span","st "+x.state,DESKS[i][1])," "+(x.ep?x.ep+"편: ":"")+x.task+" ",el("span","note",x.since?ago(x):""));return l})()).filter(Boolean));paint(performance.now()/1e3);V3.up(R)}}})();
+
+/* ---- 입체 사무실: 상자 목록 하나를 만들고, 입체 픽셀(캔버스)과 3D(three.js)가 같이 그린다 ---- */
+const V3=(()=>{const box=$("scene3"),COL=["#ff9f43","#e8674f","#5b7cf5","#ff5aa5","#3fb685","#9a6bff"],SPOT=[[22,24],[60,24],[98,24],[22,58],[60,58],[98,58]],aisle=i=>i<3?41:73;
+let mode="flat",A=DESKS.map(()=>"idle"),R3=null,cv=null,c=null,k=1,ox=0,T3=null,az=.62,el3=.72,zoom=1,drag=null,chats=0;
+const tags=DESKS.map(([,n])=>{const d=el("div","tag"),s=el("span","st");d.append(el("span","",n),s);return{d,s}}),talk=Array.from({length:8},()=>{const e=el("span","chat");e.hidden=true;e.setAttribute("aria-hidden","true");return e});
+/* 길: 점을 따라 걷는다 */
+const path=(P,u)=>{const L=P.slice(1).map((p,i)=>Math.hypot(p[0]-P[i][0],p[1]-P[i][1]));let d=u*L.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const q=L[i]?Math.min(1,d/L[i]):1,[a,b]=[P[i],P[i+1]];return{x:a[0]+(b[0]-a[0])*q,z:a[1]+(b[1]-a[1])*q,dx:b[0]-a[0],dz:b[1]-a[1]}}d-=L[i]}};
+const face=(dx,dz)=>Math.abs(dx)>Math.abs(dz)?(dx>0?"+x":"-x"):(dz>=0?"+z":"-z");
+function person(x,z,col,dir,o){const B=[],y=o.y||0,s=o.walk?Math.floor(o.t*7)%2:0,b=(a,h,d,w,t,p,f)=>B.push([x+a,y+h,z+d,w,t,p,f]),side=dir[1]==="x";
+if(!o.sit){b(side?-1:-2.5,0,side?-2.5:-1,2,3+s,2,"#0c102c");b(side?-1:.5,0,side?.5:-1,2,4-s,2,"#0c102c")}
+b(-3,3,-2,6,5,4,col);b(-.6,3.2,-1.9,1.2,4.6,4,"#fff3b0");
+b(-3.5,8,-3,7,5.5,6,"#ffc928");b(-4,13,-3.5,8,1.2,7,"#ffffff");b(-3,14.2,-2.6,6,2,5.2,"#ffffff");b(-.8,16.2,-2.6,1.6,.8,5.2,"#cdd5ee");
+const eye=(u,h,w,t,col2)=>{if(dir==="+z")b(u,h,3,w,t,.3,col2);else if(dir==="+x")b(3.5,h,-u-w,.3,t,w,col2);else if(dir==="-x")b(-3.8,h,u,.3,t,w,col2)};
+if(o.mood==="idle"){eye(-2.2,10.4,1.6,.5,"#1c2454");eye(.6,10.4,1.6,.5,"#1c2454")}else{eye(-2,10.4,1,1.6,"#1c2454");eye(1,10.4,1,1.6,"#1c2454");eye(-1,9,2,.7,o.mood==="blocked"?"#1c2454":"#c0392b")}
+if(o.paper){b(-2,6,dir==="-z"?-3.2:2.6,4,4.5,.6,"#ffffff")}
+return B}
+function world(t){const G=[],L=[],say=(x,y,z,m)=>L.push([x,y,z,m]),still_=still.matches,add=(z,b)=>G.push({z,b});
+const bg=[];for(let x=0;x<120;x+=10)for(let z=0;z<80;z+=10)bg.push([x,-2,z,10,2,10,(x+z)/10%2?"#2b356f":"#323d7c"]);
+for(let x=0;x<120;x+=20)bg.push([x,0,-2,20,26,2,x%40?"#222c66":"#263072"]);for(let z=0;z<80;z+=20)bg.push([-2,0,z,2,26,20,z%40?"#1c2454":"#202a5e"]);
+/* 벽: 창문, 칠판. 렌더 중이면 큰 화면에 필름이 돈다 */
+for(const x of[8,92])bg.push([x,9,0,18,12,.6,"#0c102c"],[x+1,10,.6,16,10,.3,"#3a5bb0"],[x+8.6,10,.9,.8,10,.3,"#cdd5ee"],[x+12,16,.9,2,2,.3,"#ffce00"]);
+bg.push([40,6,0,40,17,.8,"#cdd5ee"],[41,7,.8,38,15,.3,"#0c102c"]);
+const on=i=>A[i]==="working";
+for(let n=0;n<6;n++)bg.push([43+n*6,on(3)&&!still_?12+(Math.floor(t*5)+n)%3:12,1.1,4,5,.3,on(3)?["#5b7cf5","#ff5aa5","#ffce00","#5fd3a3"][(Math.floor(t*4)+n)%4]:"#1c2454"]);
+for(let n=0;n<6;n++){const h=A[n]==="blocked"?"#ff5a4f":A[n]==="working"?"#ffce00":A[n]==="done"?"#5fd3a3":"#4a59a8";bg.push([43+n*6,19,1.1,4,1.6,.3,h])}
+/* 커피, 정수기, 화분, 소파 */
+add(46,[[2,0,38,6,11,6,"#cdd5ee"],[8,5,39.5,.4,3,3,"#ff5a4f"],[3,11,39,4,2,4,"#0c102c"]]);add(154,[[112,0,38,5,9,5,"#cdd5ee"],[112.5,9,38.5,4,6,4,"#8ff0ff"]]);
+add(83,[[39,0,41,5,4,5,"#a9713b"],[40,4,42,3,6,3,"#3fb685"],[38,7,42.5,2,2,2,"#5fd3a3"],[43,8,42.5,2,2,2,"#5fd3a3"]]);add(84,[[4,0,70,8,4,9,"#5b7cf5"],[2,0,70,3,9,9,"#4a6cf0"]]);
+DESKS.forEach((_,i)=>{const[x,z]=SPOT[i],m=A[i],w=m==="working",q=Math.floor(t*10)%2,away=trip(i,t),B=[];
+B.push([x-4,0,z-10,8,4,6,"#2b356f"],[x-4,4,z-10,8,9,1.4,"#2b356f"]);
+if(!away)B.push(...person(x+(m==="blocked"&&!still_?q*.8-.4:0),z-6,COL[i],"+z",{sit:1,y:m==="idle"&&!still_?-1.4:w&&!still_?q*.4:0,mood:m,t}));
+B.push([x-11,0,z-2,1.5,6,7,"#7a4f27"],[x+9.5,0,z-2,1.5,6,7,"#7a4f27"],[x-12,6,z-3,24,1.6,9,w?"#d79a5c":"#a9713b"]);
+B.push([x-10,7.6,z,7,.5,3,"#0c102c"],[x-10.5,8,z+3,8,6,1,"#0c102c"],[x-9.8,8.6,z+2.7,6.6,4.8,.3,w?(q?"#8ff0ff":"#c9f8ff"):"#4a59a8"],[x-7.5,9,z+4,2,2,.2,"#ffc928"]);
+B.push([x-1,7.6,z-1.5,7,.6,3,"#cdd5ee"]);
+if(w&&!away){B.push([x+(q?0:.5),8.2+q,z-1,1.8,1.4,1.8,"#ffc928"],[x+(q?4:3.5),9.2-q,z-1,1.8,1.4,1.8,"#ffc928"]);if(!still_)for(let n=0;n<3;n++){const p=(t*1.5+n/3)%1;B.push([x+(n%2?5+p*4:-5-p*4),9+p*11,z,1,1,1,n%2?"#8ff0ff":"#ffce00"])}}
+const y=w&&!still_?Math.abs(Math.sin(t*5))*2:0;
+if(i===0){B.push([x+8,7.6,z+1,1,6,1,"#cdd5ee"],[x+6,13,z,5,3,3,"#ffffff"],[x+9,15,z+1,2,2,1,"#ffce00"]);if(w&&!still_)for(let n=0;n<4;n++){const p=(t*.45+n/4)%1;B.push([x+26*(1-p),12+Math.sin(p*3.14)*16,z-8+10*p,5,.6,4,"#ffffff"])}}
+else if(i===4){B.push([x+7,7.6+y,z+1,3,7,3,"#ffffff"],[x+7,14.6+y,z+1,3,2,3,"#ff5a4f"],[x+6,7.6+y,z+2,1,3,1,"#ff5a4f"],[x+10,7.6+y,z+2,1,3,1,"#ff5a4f"]);if(w&&!still_){const p=(t*.4)%1;B.push([x+12,8+p*30,z,2,5,2,"#ffffff"],[x+12,5+p*30,z,2,3,2,"#ffce00"],[x+12.3,1+p*30,z+.3,1.4,3,1.4,"#ff9f43"])}}
+else if(i===5)[5,8,6,11].forEach((h,n)=>B.push([x+4+n*2,7.6,z+2,1.5,h*.7+(w&&!still_?Math.sin(t*5+n*2)*1.5:0),1.5,["#5b7cf5","#ff5a4f","#ffce00","#5fd3a3"][n]]));
+else if(i===3)B.push([x+5,7.6,z+2,6,5,1,"#a9713b"],[x+5.6,8.2,z+3,4.8,3.8,.3,"#ffffff"],[x+6,9,z+3.3,w?1+Math.floor(t*4)%4:3,1,.2,"#1c2454"]);
+else for(let n=0;n<4;n++)B.push([x+5+n%2*.6,7.6+n*.9,z,5,.8,4,n%2?"#cdd5ee":"#ffffff"]);
+if(m==="blocked"&&(still_||Math.floor(t*3)%2))B.push([x-1,23,z-6,2,6,2,"#ff5a4f"],[x-1,20,z-6,2,2,2,"#ff5a4f"]);
+if(m==="idle"&&!away&&!still_)for(let n=0;n<2;n++){const p=(t*.6+n*.5+i*.3)%1;B.push([x+5+p*5,17+p*9,z-6,1+p*1.4,1+p*1.4,.5,"#ffffff"])}
+if(m==="done"&&!still_)for(let n=0;n<5;n++){const p=(t*.45+n/5)%1;B.push([x-10+n*5,26*(1-p),z+7,1.2,1.2,1.2,COL[(n+i)%6]])}
+add(x+z,B)});
+/* 쉬는 담당의 산책 */
+DESKS.forEach((_,i)=>{const p=trip(i,t);if(!p)return;add(p.x+p.z,person(p.x,p.z,COL[i],p.dir,{walk:p.walk,mood:"done",t}));if(p.say)say(p.x,19,p.z,p.say)});
+/* 심부름꾼 */
+const busy=DESKS.map((_,i)=>i).filter(on),bad=A.indexOf("blocked");
+[["#7ee0ff",0],["#c7a3ff",1]].forEach(([col,n])=>{const help=n===1&&bad>=0,T=help?10:15+n*5,v=still_?T*.5:t+n*7,turn=Math.floor(v/T),u=(v-turn*T)/T,goal=help?bad:busy.length?busy[(turn+n)%busy.length]:(turn*5+n*3)%6,[gx,gz]=SPOT[goal],az_=aisle(goal),
+P=[[n?110:14,az_],[gx+(n?6:-6),az_],[gx+(n?6:-6),gz+11]],go=u<.4,back=u>=.6,p=path(P,go?u/.4:back?(1-u)/.4:1),dir=back?face(-p.dx,-p.dz):go?face(p.dx,p.dz):"-z";
+add(p.x+p.z,person(p.x,p.z,col,dir,{walk:(go||back)&&!still_,mood:help?"blocked":"done",paper:!help&&!back,t}));if(!go&&!back&&!still_)say(p.x,19,p.z,help?"무슨 일이에요?":busy.length?"자료 왔어요!":"들렀어요~")});
+return{bg,G,L}}
+function trip(i,t){if(still.matches||(A[i]!=="idle"&&A[i]!=="done"))return null;const T=19+(i*7)%11,v=t+i*5.3,n=Math.floor(v/T),u=v-n*T,[x,z]=SPOT[i],a=aisle(i),mate=(i<3?0:3)+(i%3+1+n%2)%3,
+[to,m]=[[[12,a],"커피 한 잔"],[[108,a],"물 마시는 중"],[[SPOT[mate][0]-6,a],A[mate]==="working"?"화이팅!":A[mate]==="blocked"?"괜찮아요?":"점심 뭐 먹지"],[[x>60?70:50,a],"스트레칭!"]][(n*3+i)%4],P=[[x,z-6],[x+15,z-6],[x+15,a],to],go=(T-9)/2,wait=3.5;
+if(u>=2*go+wait)return null;const back=u>=go+wait,p=path(P,u<go?u/go:back?1-(u-go-wait)/go:1),walking=u<go||back;return{x:p.x,z:p.z,walk:walking,say:walking?"":m,dir:!walking?"+z":back?face(-p.dx,-p.dz):face(p.dx,p.dz)}}
+/* 입체 픽셀: 2:1 비율로 비스듬히 본다. 상자의 윗면·앞면·옆면만 그린다 */
+const shade={},dim=(h,f)=>shade[h+f]||(shade[h+f]="#"+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,"0")).join(""));
+const iso=(x,y,z)=>[ox+(x-z)*k,(30+(x+z)/2-y)*k];
+const quad=(f,...P)=>{c.fillStyle=f;c.beginPath();P.forEach((p,i)=>{const[a,b]=iso(...p);i?c.lineTo(Math.round(a),Math.round(b)):c.moveTo(Math.round(a),Math.round(b))});c.closePath();c.fill()};
+function cube([x,y,z,w,h,d,col]){const X=x+w,Y=y+h,Z=z+d;quad(col,[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]);quad(dim(col,.8),[x,Y,Z],[X,Y,Z],[X,y,Z],[x,y,Z]);quad(dim(col,.62),[X,Y,z],[X,Y,Z],[X,y,Z],[X,y,z])}
+/* 3D: three.js 는 이 보기를 고를 때만 받는다 */
+async function load3(){const T=await import("https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"),r=new T.WebGLRenderer({antialias:false}),sc=new T.Scene(),cam=new T.PerspectiveCamera(32,2,1,900),sun=new T.DirectionalLight(0xffffff,1.6);
+sc.background=new T.Color("#0c102c");sun.position.set(60,120,90);sc.add(new T.AmbientLight(0xffffff,1.7),sun);return{T,r,sc,cam,geo:new T.BoxGeometry(1,1,1),mats:{},pool:[]}}
+function draw3(W){const{T,r,sc,cam,geo,mats,pool}=T3;let n=0;for(const b of[W.bg,...W.G.map(g=>g.b)])for(const[x,y,z,w,h,d,col]of b){let m=pool[n];if(!m){m=pool[n]=new T.Mesh(geo);sc.add(m)}m.material=mats[col]||(mats[col]=new T.MeshLambertMaterial({color:col}));m.position.set(x+w/2,y+h/2,z+d/2);m.scale.set(w,h,d);m.visible=true;n++}
+for(let i=n;i<pool.length;i++)pool[i].visible=false;const dist=235*zoom*Math.max(1,1.35/cam.aspect);cam.position.set(60+dist*Math.cos(el3)*Math.sin(az),dist*Math.sin(el3),40+dist*Math.cos(el3)*Math.cos(az));cam.lookAt(60,4,40);r.render(sc,cam)}
+const screen=(x,y,z)=>{const L=cv.offsetLeft,U=cv.offsetTop;if(mode==="iso"){const[a,b]=iso(x,y,z);return[L+a*2,U+b*2]}const v=new T3.T.Vector3(x,y,z).project(T3.cam);return[L+(v.x+1)/2*cv.clientWidth,U+(1-v.y)/2*cv.clientHeight]};
+const pin=(e,x,y)=>{const half=e.offsetWidth/2;e.style.left=Math.max(half+3,Math.min(box.clientWidth-half-3,x))+"px";e.style.top=Math.max(e.offsetHeight+3,y)+"px"};
+function paint(t){if(mode==="flat"||!cv||!box.clientWidth)return;const W=world(t);
+if(mode==="iso"){c.fillStyle="#0c102c";c.fillRect(0,0,cv.width,cv.height);W.bg.forEach(cube);W.G.sort((a,b)=>a.z-b.z).forEach(g=>g.b.forEach(cube))}else draw3(W);
+tags.forEach(({d,s},i)=>{put(s,box.classList.contains("mini")?DESKS[i][1]:ST[A[i]]);pin(d,...screen(SPOT[i][0],i<3?30:27,SPOT[i][1]-6))});
+talk.forEach((e,i)=>{const L=W.L[i];e.hidden=!L;if(L){put(e,L[3]);pin(e,...screen(L[0],L[1],L[2]))}})}
+function size(){const w=box.clientWidth;if(!w||!cv)return;box.classList.toggle("mini",w<640);if(mode==="iso"){const px=Math.min(w/212,620/136);k=px/2;cv.width=Math.floor(w/2);cv.height=Math.ceil(136*k);ox=(cv.width-200*k)/2+80*k;cv.style.width=cv.width*2+"px";cv.style.height=cv.height*2+"px"}
+else{const h=Math.round(Math.max(300,Math.min(600,w*.55)));T3.r.setSize(Math.ceil(w/2),Math.ceil(h/2),false);cv.style.width=w+"px";cv.style.height=h+"px";T3.cam.aspect=w/h;T3.cam.updateProjectionMatrix()}paint(performance.now()/1e3)}
+async function show(m){mode=m;const flat=m==="flat";$("scene").hidden=!flat;box.hidden=flat;box.parentElement.classList.toggle("alt",!flat);
+for(const b of $("views").children)b.setAttribute("aria-pressed",b.dataset.m===m);try{localStorage.setItem("office",m)}catch(x){}
+if(flat){cv=null;return}box.classList.toggle("drag",m==="3d");cv=null;box.replaceChildren(el("p","note panel",m==="3d"?"3D를 불러오는 중":""));
+try{if(m==="3d")T3=T3||await load3()}catch(x){box.replaceChildren(el("p","bad panel","3D를 불러오지 못했어요. 입체 픽셀로 보여 드릴게요."));setTimeout(()=>mode==="3d"&&show("iso"),2000);return}
+if(mode!==m)return;cv=m==="3d"?T3.r.domElement:el("canvas");if(m==="iso")c=cv.getContext("2d");cv.setAttribute("role","img");cv.setAttribute("aria-label",(m==="3d"?"3D":"입체 픽셀")+" 사무실. 담당 여섯 명의 상태를 움직임으로 보여 줘요");
+box.replaceChildren(cv,...tags.map(x=>x.d),...talk);
+if(m==="3d"){const z=el("div","zoom chips");for(const[n,label,f]of[["＋","가까이",.85],["－","멀리",1.18],["↺","처음 각도",0]]){const b=el("button","",n);b.setAttribute("aria-label",label);b.onclick=()=>{if(f)zoom=Math.max(.5,Math.min(1.7,zoom*f));else{az=.62;el3=.72;zoom=1}paint(performance.now()/1e3)};z.append(b)}box.append(z);
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;az=Math.max(-.2,Math.min(1.75,az-(e.clientX-drag[0])*.006));el3=Math.max(.35,Math.min(1.3,el3+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY];paint(performance.now()/1e3)};cv.onpointerup=cv.onpointercancel=()=>drag=null}
+size()}
+$("views").replaceChildren(...[["flat","평면"],["iso","입체 픽셀"],["3d","3D"]].map(([m,t])=>{const b=el("button","",t);b.dataset.m=m;b.onclick=()=>show(m);return b}));
+let prev=0;const loop=n=>{if(!document.hidden&&n-prev>60){prev=n;paint(n/1e3)}requestAnimationFrame(loop)};new ResizeObserver(()=>size()).observe(box);if(!still.matches)requestAnimationFrame(loop);
+let first="flat";try{first=localStorage.getItem("office")||"flat"}catch(x){}show(["iso","3d"].includes(first)?first:"flat");
+return{up(R){A=R.map(x=>x.state);R.forEach((x,i)=>set(tags[i].s,"st "+x.state));paint(performance.now()/1e3)}}})();
 
 function reception(S){if(JOB&&JOB.type==="draft")return{state:"working",task:"대본 쓰는 중",ep:"",since:JOB.since};const a=S.run.eps.map(e=>(S.run.stages||{})[e]?.["접수"]||"idle"),st=["working","blocked"].find(x=>a.includes(x))||(a.length&&a.every(x=>x==="done")?"done":"idle"),l=S.log.find(l=>/^\d+편 접수:/.test(l.text));return{state:st,task:st==="done"?S.run.eps.join(", ")+"편 대본 접수":l?l.text.replace(/^\d+편 접수: ?/,""):"대본 접수",ep:st==="done"?"":l?parseInt(l.text):"",since:l?l.at:S.run.since}}
 function tick(S){NOW=S;const R=DESKS.map(([k])=>k?S.roles[k]||{state:"idle",task:"",ep:"",since:0}:reception(S)),w=R.findIndex(x=>x.state==="working"),e=S.run.eps.length?S.run.eps.join(", ")+"편 ":"";scene.up(R);
